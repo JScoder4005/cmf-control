@@ -4,6 +4,7 @@
 pub const NOTHING_OUI: &str = "2C:BE:EE";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct BtDevice {
     pub address: String,
     pub name: String,

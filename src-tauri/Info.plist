@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Without this, macOS (TCC) kills the app on first Bluetooth use. -->
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>CMF Control talks to your CMF Buds Pro 2 over Bluetooth to read battery and change settings.</string>
+	<!-- Sleep timer pauses Music / Spotify via AppleScript. -->
+	<key>NSAppleEventsUsageDescription</key>
+	<string>CMF Control pauses Music and Spotify when the sleep timer ends.</string>
+</dict>
+</plist>

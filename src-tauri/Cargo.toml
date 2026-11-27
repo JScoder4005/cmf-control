@@ -1,0 +1,21 @@
+[package]
+name = "cmf-control"
+version = "1.0.0-alpha.1"
+edition = "2021"
+description = "Companion app for CMF Buds Pro 2"
+license = "MIT"
+
+[lib]
+name = "cmf_control_lib"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+cmf-app = { path = "../crates/cmf-app" }
+cmf-bt = { path = "../crates/cmf-bt", features = ["serde"] }
+cmf-core = { path = "../crates/cmf-core", features = ["serde"] }
+tauri = { version = "2", features = ["tray-icon", "image-png"] }
+tauri-plugin-notification = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

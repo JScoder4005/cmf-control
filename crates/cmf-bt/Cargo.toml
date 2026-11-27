@@ -8,6 +8,10 @@ license = "MIT"
 [dependencies]
 cmf-core = { path = "../cmf-core" }
 thiserror = "2"
+serde = { version = "1", features = ["derive"], optional = true }
+
+[features]
+serde = ["dep:serde"]
 
 [target.'cfg(target_os = "macos")'.dependencies]
 objc2 = "0.6"
