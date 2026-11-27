@@ -136,7 +136,24 @@ mod mac {
         b
     }
 
+    extern "C" {
+        fn dup2(src: c_int, dst: c_int) -> c_int;
+    }
+
+    /// When launched as an .app there is no terminal; send stdout/stderr to a file.
+    fn redirect_output() {
+        use std::os::fd::IntoRawFd;
+        if let Ok(path) = std::env::var("CMF_SPIKE_LOG") {
+            let fd = std::fs::File::create(path).expect("log file").into_raw_fd();
+            unsafe {
+                dup2(fd, 1);
+                dup2(fd, 2);
+            }
+        }
+    }
+
     pub fn run() {
+        redirect_output();
         let mac = std::env::args().nth(1).unwrap_or_else(|| DEFAULT_MAC.to_string());
         let delegate = Delegate::new();
         let delegate_obj: &AnyObject = &delegate;

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleIdentifier</key>
+	<string>io.github.jscoder4005.cmf-control.spike</string>
+	<key>CFBundleName</key>
+	<string>macos-rfcomm</string>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>Talks to CMF Buds Pro 2 over Bluetooth to read battery and change settings.</string>
+</dict>
+</plist>
