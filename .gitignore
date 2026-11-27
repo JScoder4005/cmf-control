@@ -8,3 +8,6 @@ build/
 .fixpilot/
 macos/*.app/Contents/_CodeSignature/
 macos/*.app/Contents/CodeResources
+
+# Rust
+/target
