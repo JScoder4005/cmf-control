@@ -1,0 +1,9 @@
+[package]
+name = "cmf-core"
+version = "0.1.0"
+edition = "2021"
+description = "CMF Buds Pro 2 wire protocol: packet codec and feature commands"
+license = "MIT"
+
+[dependencies]
+thiserror = "2"
