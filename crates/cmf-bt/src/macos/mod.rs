@@ -32,6 +32,9 @@ const NOTHING_UUID_BYTES: [u8; 16] = [
 ];
 /// rawRSSI value meaning "not available".
 const RSSI_UNAVAILABLE: i8 = 127;
+/// rawRSSI returns 0 for connected CMF buds (seen on real hardware, 2026-11-28);
+/// 0 dBm is not a real reading, so it is treated as unavailable too.
+const RSSI_BOGUS: i8 = 0;
 
 struct Conn {
     device: Retained<IOBluetoothDevice>,
@@ -197,6 +200,6 @@ pub fn rssi(address: &str) -> Option<i16> {
             return None;
         }
         let v = unsafe { dev.rawRSSI() };
-        (v != RSSI_UNAVAILABLE).then_some(v as i16)
+        (v != RSSI_UNAVAILABLE && v != RSSI_BOGUS).then_some(v as i16)
     })
 }

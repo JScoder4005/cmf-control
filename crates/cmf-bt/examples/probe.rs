@@ -10,8 +10,10 @@ use std::sync::mpsc;
 use std::thread;
 use std::time::Duration;
 
-use cmf_core::features::battery;
 use cmf_core::constants::CLASSIC_MAC;
+use cmf_core::crc16;
+use cmf_core::features::{anc, bass, battery, custom_eq, eq, firmware, gestures, toggles};
+use cmf_core::Message;
 
 fn main() {
     redirect_output();
@@ -45,14 +47,31 @@ fn probe(address: &str) -> Result<(), cmf_bt::BtError> {
     let t = std::time::Instant::now();
     let session = cmf_bt::connect(address)?;
     println!("connected in {:?}", t.elapsed());
-    let resp = session.send(battery::battery_request())?;
-    let status = battery::parse_battery(&resp.payload)?;
-    println!("battery: {status:?}");
+    let ask = |name: &str, req: Message| -> Result<Message, cmf_bt::BtError> {
+        let resp = session.send(req)?;
+        let payload_crc = resp.rx_crc == Some(crc16(&resp.payload));
+        println!("{name}: cmd={:#06x} payload={} crc_over_payload={payload_crc}", resp.command, hex(&resp.payload));
+        Ok(resp)
+    };
+    println!("  -> {:?}", battery::parse_battery(&ask("battery", battery::battery_request())?.payload)?);
+    println!("  -> {:#04x}", anc::parse_anc(&ask("anc", anc::anc_request())?.payload)?);
+    println!("  -> {:?}", eq::parse_eq(&ask("eq", eq::eq_request())?.payload).map(eq::preset_name));
+    println!("  -> {:?}", custom_eq::parse_custom_eq(&ask("custom_eq", custom_eq::custom_eq_request())?.payload));
+    println!("  -> {:?}", bass::parse_bass(&ask("bass", bass::bass_request())?.payload));
+    println!("  -> {:?}", toggles::parse_game_mode(&ask("game_mode", toggles::game_mode_request())?.payload));
+    println!("  -> {:?}", toggles::parse_in_ear(&ask("in_ear", toggles::in_ear_request())?.payload));
+    println!("  -> {:?}", toggles::parse_spatial(&ask("spatial", toggles::spatial_request())?.payload));
+    println!("  -> {:?}", gestures::parse_gestures(&ask("gestures", gestures::gestures_request())?.payload));
+    println!("  -> {:?}", firmware::parse_firmware(&ask("firmware", firmware::firmware_request())?.payload));
     let rssi = cmf_bt::rssi(address);
     println!("rssi: {rssi:?} {}", cmf_bt::rssi_to_bars(rssi));
     session.close();
     thread::sleep(Duration::from_millis(200));
     Ok(())
+}
+
+fn hex(b: &[u8]) -> String {
+    b.iter().map(|x| format!("{x:02x}")).collect()
 }
 
 #[cfg(target_os = "macos")]

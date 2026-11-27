@@ -21,6 +21,9 @@ pub struct Message {
     pub crc: bool,
     /// 0 = request / success, non-zero = error.
     pub rsp_code: u8,
+    /// CRC bytes as received (decode only). Not validated yet: the buds appear to
+    /// compute it over the payload only (spikes/macos-rfcomm/FINDINGS.md).
+    pub rx_crc: Option<u16>,
 }
 
 impl Message {
@@ -32,6 +35,7 @@ impl Message {
             fsn: 0,
             crc: true,
             rsp_code: 0,
+            rx_crc: None,
         }
     }
 
@@ -46,6 +50,13 @@ impl Message {
     /// Responses echo the request command with bit 15 cleared (0xC007 -> 0x4007).
     pub fn matches_request(&self, request_cmd: u16) -> bool {
         (self.command & 0x7FFF) == (request_cmd & 0x7FFF)
+    }
+
+    /// For a decoded frame: does the received CRC match CRC-16 over the payload?
+    /// The buds compute it over the payload only (confirmed on 10/10 real frames).
+    /// `None` when the frame carried no CRC.
+    pub fn crc_valid(&self) -> Option<bool> {
+        self.rx_crc.map(|c| c == crc16(&self.payload))
     }
 
     pub fn encode(&self) -> Result<Vec<u8>, CoreError> {
@@ -104,6 +115,7 @@ impl Message {
             fsn,
             crc,
             rsp_code: (ctrl & 0x1F) as u8,
+            rx_crc: crc.then(|| u16::from_le_bytes([data[end], data[end + 1]])),
         })
     }
 }
@@ -197,6 +209,17 @@ mod tests {
     fn encode_payload_too_large() {
         let msg = Message::new(CMD_BATTERY, vec![0; MAX_PAYLOAD + 1]);
         assert_eq!(msg.encode(), Err(CoreError::PayloadTooLarge(MAX_PAYLOAD + 1)));
+    }
+
+    #[test]
+    fn crc_valid_on_real_battery_frame() {
+        // captured from CMF Buds Pro 2 firmware 1.0.1, 2026-11-28
+        let frame = [0x55, 0x60, 0x01, 0x07, 0x40, 0x05, 0x00, 0x00, 0x02, 0x02, 0x64, 0x03, 0x64, 0x1c, 0xbc];
+        let mut m = Message::decode(&frame).unwrap();
+        assert_eq!(m.crc_valid(), Some(true));
+        m.rx_crc = Some(0x0000);
+        assert_eq!(m.crc_valid(), Some(false));
+        assert_eq!(Message::new(CMD_BATTERY, vec![]).crc_valid(), None);
     }
 
     #[test]

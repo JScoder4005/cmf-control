@@ -14,3 +14,8 @@ pub use session::Session;
 mod macos;
 #[cfg(target_os = "macos")]
 pub use macos::{connect, paired_devices, pump, rssi, scan};
+
+#[cfg(target_os = "linux")]
+mod linux;
+#[cfg(target_os = "linux")]
+pub use linux::{connect, paired_devices, pump, rssi, scan};
