@@ -4,6 +4,7 @@
 pub mod codec;
 pub mod constants;
 pub mod error;
+pub mod features;
 pub mod reader;
 
 pub use codec::{crc16, Message};
