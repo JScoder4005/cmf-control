@@ -3,12 +3,12 @@ name: rust
 on:
   push:
     branches: [rust-rewrite]
-    paths: ["crates/**", "Cargo.*", ".github/workflows/rust.yml"]
+    paths: ["crates/**", "spikes/**", "src/**", "src-tauri/**", "Cargo.*", "package.json", "pnpm-lock.yaml", ".github/workflows/rust.yml"]
   pull_request:
-    paths: ["crates/**", "Cargo.*", ".github/workflows/rust.yml"]
+    paths: ["crates/**", "spikes/**", "src/**", "src-tauri/**", "Cargo.*", "package.json", "pnpm-lock.yaml", ".github/workflows/rust.yml"]
 
 jobs:
-  crates:
+  workspace:
     strategy:
       fail-fast: false
       matrix:
@@ -16,9 +16,24 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
+      - name: Linux deps (Tauri / WebKitGTK)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # tsc + vite build; also produces dist/ that tauri::generate_context! embeds
+      - run: pnpm build
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: clippy
       - uses: Swatinem/rust-cache@v2
-      - run: cargo test -p cmf-core -p cmf-bt
-      - run: cargo clippy -p cmf-core -p cmf-bt --all-targets -- -D warnings
+      - run: cargo test --workspace
+      - run: cargo clippy --workspace --all-targets -- -D warnings
