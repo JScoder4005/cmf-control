@@ -49,7 +49,7 @@ pub fn anc_request() -> Message {
 /// Returns the raw byte so values we don't know yet still come through.
 pub fn parse_anc(p: &[u8]) -> Result<u8, CoreError> {
     need(p, 1, "ANC")?;
-    let mode = p.chunks_exact(3).find(|t| t[0] == 1).map(|t| t[1]);
+    let mode = p.as_chunks::<3>().0.iter().find(|t| t[0] == 1).map(|t| t[1]);
     Ok(mode.unwrap_or(p[0]))
 }
 

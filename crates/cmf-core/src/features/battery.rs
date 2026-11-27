@@ -32,7 +32,7 @@ pub fn battery_request() -> Message {
 pub fn parse_battery(p: &[u8]) -> Result<BatteryStatus, CoreError> {
     need(p, 2, "battery")?;
     let mut s = BatteryStatus::default();
-    for pair in p[1..].chunks_exact(2) {
+    for pair in p[1..].as_chunks::<2>().0 {
         let (level, charging) = (pair[1] & LEVEL_MASK, pair[1] & CHARGING_MASK != 0);
         match pair[0] {
             KEY_LEFT => (s.left, s.left_charging) = (level, charging),

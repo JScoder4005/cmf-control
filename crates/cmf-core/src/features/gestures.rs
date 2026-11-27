@@ -43,7 +43,7 @@ pub fn parse_gestures(p: &[u8]) -> Vec<GestureSlot> {
     let Some((&count, rest)) = p.split_first() else {
         return Vec::new();
     };
-    rest.chunks_exact(4)
+    rest.as_chunks::<4>().0.iter()
         .take(count as usize)
         .map(|c| GestureSlot { device: c[0], button_id: c[1], gesture_type: c[2], action: c[3] })
         .collect()
