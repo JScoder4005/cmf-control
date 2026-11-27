@@ -1,0 +1,10 @@
+[package]
+name = "cmf-bt"
+version = "0.1.0"
+edition = "2021"
+description = "Bluetooth RFCOMM transport for CMF Buds Pro 2 (BlueZ on Linux, IOBluetooth on macOS)"
+license = "MIT"
+
+[dependencies]
+cmf-core = { path = "../cmf-core" }
+thiserror = "2"

@@ -18,6 +18,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "cmf-bt"
+version = "0.1.0"
+dependencies = [
+ "cmf-core",
+ "thiserror",
+]
+
+[[package]]
 name = "cmf-core"
 version = "0.1.0"
 dependencies = [
