@@ -8,7 +8,7 @@ on:
     paths: ["crates/**", "Cargo.*", ".github/workflows/rust.yml"]
 
 jobs:
-  core:
+  crates:
     strategy:
       fail-fast: false
       matrix:
@@ -20,5 +20,5 @@ jobs:
         with:
           components: clippy
       - uses: Swatinem/rust-cache@v2
-      - run: cargo test -p cmf-core
-      - run: cargo clippy -p cmf-core --all-targets -- -D warnings
+      - run: cargo test -p cmf-core -p cmf-bt
+      - run: cargo clippy -p cmf-core -p cmf-bt --all-targets -- -D warnings
