@@ -4,6 +4,8 @@
 pub mod codec;
 pub mod constants;
 pub mod error;
+pub mod reader;
 
 pub use codec::{crc16, Message};
 pub use error::CoreError;
+pub use reader::FrameReader;
