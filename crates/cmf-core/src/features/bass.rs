@@ -6,6 +6,7 @@ use crate::constants::*;
 use crate::error::CoreError;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct Bass {
     pub enabled: bool,
     pub level: u8,

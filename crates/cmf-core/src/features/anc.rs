@@ -6,6 +6,7 @@ use crate::constants::*;
 use crate::error::CoreError;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[repr(u8)]
 pub enum AncMode {
     Max = 0x01,

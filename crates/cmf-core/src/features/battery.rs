@@ -16,6 +16,7 @@ const LEVEL_MASK: u8 = 0x7F;
 const CHARGING_MASK: u8 = 0x80;
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct BatteryStatus {
     pub left: u8,
     pub right: u8,

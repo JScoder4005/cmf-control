@@ -27,6 +27,7 @@ pub const SLOTS: [(&str, u8, u8, u8); 6] = [
 ];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct GestureSlot {
     pub device: u8,
     pub button_id: u8,

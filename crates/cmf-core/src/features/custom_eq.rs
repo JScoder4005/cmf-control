@@ -27,6 +27,7 @@ const BASS_OFFSET: usize = 32;
 const MIN_RESPONSE_LEN: usize = 45;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct CustomEq {
     pub bass: i8,
     pub mid: i8,
