@@ -27,7 +27,9 @@ def pause_all_players() -> int:
 
 def playerctl_available() -> bool:
     try:
-        subprocess.run(["playerctl", "--version"], capture_output=True, timeout=1)
-        return True
+        r = subprocess.run(
+            ["playerctl", "--version"], capture_output=True, timeout=1
+        )
+        return r.returncode == 0
     except Exception:
         return False
