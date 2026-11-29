@@ -34,3 +34,17 @@ def rssi_to_bars(rssi: int | None) -> str:
     if rssi >= -80:
         return "▮▮▯▯▯"
     return "▮▯▯▯▯"
+
+
+def rssi_label(rssi: int | None) -> str:
+    if rssi is None:
+        return "unknown"
+    if rssi >= -50:
+        return "excellent"
+    if rssi >= -60:
+        return "good"
+    if rssi >= -70:
+        return "fair"
+    if rssi >= -80:
+        return "weak"
+    return "poor"
