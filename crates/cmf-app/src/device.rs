@@ -204,6 +204,12 @@ impl Manager {
         }
     }
 
+    /// Sets the device address before the first connect (no reconnect, no emit
+    /// of a fresh state). Used once the startup scan has found the buds.
+    pub fn set_initial_address(&self, address: String) {
+        self.inner.lock().unwrap().state.address = address;
+    }
+
     /// Switches to another device address and connects to it.
     pub fn connect_to(&self, address: String, now: u64) -> bool {
         self.disconnect();

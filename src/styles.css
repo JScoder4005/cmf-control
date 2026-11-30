@@ -196,7 +196,7 @@ button:focus-visible, select:focus-visible, [role="slider"]:focus-visible { outl
 .error { color: var(--red); font-size: 10px; letter-spacing: 1px; }
 
 /* ── Popup window ── */
-body.popup-body { background: transparent; }
+body.popup-body { background: #000000; overflow: hidden; }
 .popup { width: 320px; height: 120px; background: rgba(0, 0, 0, 0.92); border-top: 1px solid var(--red); padding: 16px 20px; display: flex; flex-direction: column; gap: 10px; animation: slide-down 350ms cubic-bezier(0.33, 1, 0.68, 1); }
 .popup.leaving { animation: slide-up 350ms cubic-bezier(0.32, 0, 0.67, 0) forwards; }
 .popup-head { display: flex; justify-content: space-between; align-items: center; font-size: 12px; letter-spacing: 3px; }
@@ -204,3 +204,9 @@ body.popup-body { background: transparent; }
 .popup .battery-pct { font-size: 20px; }
 @keyframes slide-down { from { transform: translateY(-140px); } to { transform: translateY(0); } }
 @keyframes slide-up { from { transform: translateY(0); } to { transform: translateY(-140px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .popup, .popup.leaving { animation: none; }
+  .toggle, .toggle::after, .battery-fill { transition: none; }
+  .status.connecting .status-dot { animation: none; }
+}

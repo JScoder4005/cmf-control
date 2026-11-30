@@ -61,7 +61,21 @@ fn lookup(address: &str) -> Option<Retained<IOBluetoothDevice>> {
     unsafe { IOBluetoothDevice::deviceWithAddressString(Some(&NSString::from_str(address))) }
 }
 
+/// The first IOBluetooth call initialises `IOBluetoothCoreBluetoothCoordinator`,
+/// which blocks on a semaphore signalled via the main queue. Done on the main
+/// thread (e.g. in an app's setup) that deadlocks, so it is done once from the
+/// calling thread when that isn't main. Seen in the Tauri app, 2026-11-30.
+fn warm_up() {
+    static ONCE: std::sync::Once = std::sync::Once::new();
+    if !main_thread::on_main_thread() {
+        ONCE.call_once(|| {
+            let _ = unsafe { IOBluetoothDevice::pairedDevices() };
+        });
+    }
+}
+
 pub fn connect(address: &str) -> Result<Session, BtError> {
+    warm_up();
     let timeout = Duration::from_millis(CONNECT_TIMEOUT_MS);
     let id = NEXT_ID.fetch_add(1, Ordering::Relaxed);
     let (setup_tx, setup_rx) = mpsc::channel();
@@ -170,21 +184,23 @@ impl Link for MacLink {
     }
 }
 
-/// All paired devices, CMF or not.
+/// All paired devices, CMF or not. A plain query with no callbacks, so it runs
+/// on the calling thread (never blocks the main thread). Call it off the main
+/// thread in GUI apps: see `warm_up`.
 pub fn paired_devices() -> Result<Vec<BtDevice>, BtError> {
-    Ok(run_on_main(|| {
-        let Some(list) = (unsafe { IOBluetoothDevice::pairedDevices() }) else {
-            return Vec::new();
-        };
-        list.iter()
-            .filter_map(|obj| {
-                let dev = obj.downcast_ref::<IOBluetoothDevice>()?;
-                let address = unsafe { dev.addressString() }?.to_string().replace('-', ":").to_uppercase();
-                let name = unsafe { dev.name() }.to_string();
-                Some(BtDevice { address, name })
-            })
-            .collect()
-    }))
+    warm_up();
+    let Some(list) = (unsafe { IOBluetoothDevice::pairedDevices() }) else {
+        return Ok(Vec::new());
+    };
+    Ok(list
+        .iter()
+        .filter_map(|obj| {
+            let dev = obj.downcast_ref::<IOBluetoothDevice>()?;
+            let address = unsafe { dev.addressString() }?.to_string().replace('-', ":").to_uppercase();
+            let name = unsafe { dev.name() }.to_string();
+            Some(BtDevice { address, name })
+        })
+        .collect())
 }
 
 pub fn scan() -> Result<Vec<BtDevice>, BtError> {
@@ -193,13 +209,11 @@ pub fn scan() -> Result<Vec<BtDevice>, BtError> {
 
 /// RSSI of a connected device in dBm, `None` if unavailable.
 pub fn rssi(address: &str) -> Option<i16> {
-    let address = address.to_string();
-    run_on_main(move || {
-        let dev = lookup(&address)?;
-        if !unsafe { dev.isConnected() } {
-            return None;
-        }
-        let v = unsafe { dev.rawRSSI() };
-        (v != RSSI_UNAVAILABLE && v != RSSI_BOGUS).then_some(v as i16)
-    })
+    warm_up();
+    let dev = lookup(address)?;
+    if !unsafe { dev.isConnected() } {
+        return None;
+    }
+    let v = unsafe { dev.rawRSSI() };
+    (v != RSSI_UNAVAILABLE && v != RSSI_BOGUS).then_some(v as i16)
 }

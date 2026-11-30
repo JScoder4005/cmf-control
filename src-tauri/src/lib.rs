@@ -1,4 +1,5 @@
 mod commands;
+mod popup;
 mod tray;
 
 use std::sync::Arc;
@@ -21,12 +22,16 @@ struct AppSink {
     app: AppHandle,
     /// `CMF_DEBUG_LOG=<file>`: append every state snapshot as a JSON line.
     debug_log: Option<std::path::PathBuf>,
+    reconnect: popup::ReconnectWatch,
 }
 
 impl Sink for AppSink {
     fn state(&self, s: &DeviceState) {
         let _ = self.app.emit(DEVICE_STATE_EVENT, s);
         tray::update(&self.app, s);
+        if self.reconnect.is_reconnect(s.connection) {
+            popup::show(&self.app);
+        }
         if let (Some(path), Ok(line)) = (&self.debug_log, serde_json::to_string(s)) {
             use std::io::Write;
             if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(path) {
@@ -65,17 +70,29 @@ pub fn run() {
         .setup(|app| {
             let history = BatteryHistory::new(app.path().app_data_dir()?.join("battery-history.json"));
             let debug_log = std::env::var_os("CMF_DEBUG_LOG").map(Into::into);
-            let sink = Arc::new(AppSink { app: app.handle().clone(), debug_log });
-            let manager = Manager::new(default_address(), Platform::native(), sink, history);
+            let sink = Arc::new(AppSink { app: app.handle().clone(), debug_log, reconnect: Default::default() });
+            let manager = Manager::new(CLASSIC_MAC.to_string(), Platform::native(), sink, history);
             app.manage(manager.clone());
             tray::create(app.handle())?;
-            manager.spawn_driver();
-            spawn_media_poll(manager);
+            spawn_media_poll(manager.clone());
+            // No Bluetooth on the main thread during setup: IOBluetooth's first call
+            // blocks until CoreBluetooth reports in (and, on a fresh build, until the
+            // user answers the Bluetooth permission prompt), which froze the launch.
+            thread::Builder::new()
+                .name("cmf-startup".into())
+                .spawn(move || {
+                    manager.set_initial_address(default_address());
+                    manager.spawn_driver();
+                })
+                .expect("spawn startup");
             Ok(())
         })
         .on_window_event(|window, event| {
             // Closing the window keeps the app in the tray, like the Python app.
             if let WindowEvent::CloseRequested { api, .. } = event {
+                if window.label() != "main" {
+                    return;
+                }
                 let _ = window.hide();
                 api.prevent_close();
             }
