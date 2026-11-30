@@ -3,9 +3,9 @@ name: rust
 on:
   push:
     branches: [rust-rewrite]
-    paths: ["crates/**", "spikes/**", "src/**", "src-tauri/**", "Cargo.*", "package.json", "pnpm-lock.yaml", ".github/workflows/rust.yml"]
+    paths: ["crates/**", "spikes/**", "src/**", "src-tauri/**", "Cargo.*", "package.json", "pnpm-lock.yaml", "vitest.config.ts", ".github/workflows/rust.yml"]
   pull_request:
-    paths: ["crates/**", "spikes/**", "src/**", "src-tauri/**", "Cargo.*", "package.json", "pnpm-lock.yaml", ".github/workflows/rust.yml"]
+    paths: ["crates/**", "spikes/**", "src/**", "src-tauri/**", "Cargo.*", "package.json", "pnpm-lock.yaml", "vitest.config.ts", ".github/workflows/rust.yml"]
 
 jobs:
   workspace:
@@ -29,6 +29,7 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: pnpm test
       # tsc + vite build; also produces dist/ that tauri::generate_context! embeds
       - run: pnpm build
       - uses: dtolnay/rust-toolchain@stable
