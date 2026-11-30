@@ -11,6 +11,7 @@ native binary, no Python runtime.
 - Reconnect popup slides down from the top of the screen when the buds come back
 - Scanner also finds buds that were renamed (matches Nothing's `2C:BE:EE` MAC prefix)
 - Sleep timer pauses Music and Spotify on macOS
+- Launch at login (starts hidden in the tray). v0.2's README listed autostart but nothing installed it
 - Release ships a macOS `.dmg` (Apple Silicon) and `SHA256SUMS` next to the `.deb`
 
 ### Changed

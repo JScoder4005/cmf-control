@@ -7,17 +7,18 @@
 ·   █▄▄ █ ▀ █ █▀    █▄▄ █▄█ █ ▀█  █  █▀▄ █▄█ █▄▄         ·
 ·                                                           ·
 ·                   for CMF Buds Pro 2                      ·
-·                      on Linux                             ·
+·                  on Linux & macOS                         ·
 ·                                                           ·
 · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · ·
 ```
 
 **Your CMF Buds Pro 2 deserve better than Windows.**
 
-[![Python](https://img.shields.io/badge/Python-3.11%2B-white?style=flat-square&logo=python&logoColor=black&labelColor=white)](https://python.org)
+[![Rust](https://img.shields.io/badge/Rust-stable-white?style=flat-square&logo=rust&logoColor=black&labelColor=white)](https://www.rust-lang.org)
 [![Platform](https://img.shields.io/badge/Platform-Linux%20%7C%20macOS-black?style=flat-square&logo=linux&logoColor=white)](https://kernel.org)
 [![License](https://img.shields.io/badge/License-MIT-white?style=flat-square&labelColor=black)](LICENSE)
-[![PyQt6](https://img.shields.io/badge/UI-PyQt6-41CD52?style=flat-square&labelColor=black)](https://pypi.org/project/PyQt6/)
+[![Tauri](https://img.shields.io/badge/App-Tauri%20v2-24C8DB?style=flat-square&labelColor=black)](https://v2.tauri.app)
+[![React](https://img.shields.io/badge/UI-React%2019-61DAFB?style=flat-square&labelColor=black)](https://react.dev)
 [![Bluetooth](https://img.shields.io/badge/Bluetooth-RFCOMM-0082FC?style=flat-square&labelColor=black)](https://bluez.org)
 
 </div>
@@ -32,7 +33,9 @@ CMF ships a companion app for Windows, Mac, and Android.
 ANC stuck on max. EQ locked to default. Gestures frozen since you last used Windows.  
 Not anymore.
 
-CMF Control is a fully reverse-engineered Linux companion app for the **CMF Buds Pro 2**. Built by cracking their Bluetooth protocol from scratch — no official API, no docs, no help from Nothing.
+CMF Control is a fully reverse-engineered Linux (and macOS) companion app for the **CMF Buds Pro 2**. Built by cracking their Bluetooth protocol from scratch — no official API, no docs, no help from Nothing.
+
+Since v1.0.0 it is one native app written in **Rust + Tauri**, with a React UI. No Python runtime to install.
 
 ---
 
@@ -50,17 +53,16 @@ CMF Control is a fully reverse-engineered Linux companion app for the **CMF Buds
 · SPATIAL AUDIO ············· Toggle on/off
 · IN-EAR DETECTION ·········· Auto-pause when removed
 · BASS ENHANCE ·············· Enable + 5-level slider
-· SLEEP TIMER ··············· 10/20/30/45/60m presets, pauses all MPRIS players
-· NOW PLAYING ··············· Live MPRIS track + artwork widget, no polling
-· NOTIFICATIONS ············· Native banners via notify-send / macOS
+· SLEEP TIMER ··············· 10/20/30/45/60m presets, pauses MPRIS players (Music / Spotify on macOS)
+· NOW PLAYING ··············· Live MPRIS track + artwork + controls (Linux)
+· NOTIFICATIONS ············· Native low-battery banner
+· RECONNECT POPUP ··········· Battery toast slides down when the buds come back
 · TOUCH CONTROLS ············ Remap double tap / triple tap / hold per earbud
 · SYSTEM TRAY ··············· Lives in taskbar, always ready
 · AUTO-CONNECT ·············· Detects buds when in range, no manual steps
 · AUTO-RECONNECT ··········· Reconnects on its own when buds come back
-· AUTOSTART ················· Launches silently on login
+· LAUNCH AT LOGIN ··········· Optional, starts hidden in the tray
 ```
-
-**Cold-start:** window to full state ~0.3s after launch on a warm BlueZ.
 
 ---
 
@@ -69,8 +71,11 @@ CMF Control is a fully reverse-engineered Linux companion app for the **CMF Buds
 <div align="center">
 <table>
 <tr>
-<td align="center"><img src="docs/screenshots/main_connected.png" width="320" alt="CMF Control — connected"/><br/><sub><b>Connected</b> — live L / R / case battery, ANC, EQ, toggles, graph</sub></td>
-<td align="center"><img src="docs/screenshots/main_disconnected.png" width="320" alt="CMF Control — disconnected"/><br/><sub><b>Disconnected</b> — placeholder state, auto-reconnects when buds are back</sub></td>
+<td align="center"><img src="docs/screenshots/v1_connected.png" width="320" alt="CMF Control — connected"/><br/><sub><b>Connected</b> — live L / R / case battery, ANC, EQ, toggles, graph</sub></td>
+<td align="center"><img src="docs/screenshots/v1_disconnected.png" width="320" alt="CMF Control — disconnected"/><br/><sub><b>Disconnected</b> — controls dim, auto-reconnects when buds are back</sub></td>
+</tr>
+<tr>
+<td align="center" colspan="2"><img src="docs/screenshots/v1_popup.png" width="320" alt="Reconnect popup"/><br/><sub><b>Reconnect popup</b> — slides down from the top of the screen</sub></td>
 </tr>
 </table>
 
@@ -95,7 +100,8 @@ Then we found **BudsLink** (a GNOME extension for Nothing earbuds) using classic
 Key discoveries:
 - GET and SET are **different command codes** — ANC GET=`0xC01E`, SET=`0xF00F`
 - Response cmd = request cmd with **bit 15 cleared** (`0xC007` → `0x4007`)
-- CRC in device responses doesn't match standard CRC-16/ARC — skipped (BudsLink does the same)
+- CRC in device responses is CRC-16/ARC over the **payload only**, not the whole frame (confirmed on real buds)
+- Gestures report the case dial as device `4`
 - EQ on CMF Buds Pro 2 uses `LISTENING_MODE_SET=0xF01D`, not `EQ_SET=0xF010`
 - Custom EQ = listening mode `0x06`; band gains via `0xF041` (set) / `0xC044` (get) as float32 LE, order mid/treble/bass
 
@@ -103,121 +109,75 @@ UUID: `aeac4a03-dff5-498f-843a-34487cf133eb`
 
 ---
 
-## Requirements
+## Install
 
-- Ubuntu / Debian Linux (tested on Ubuntu 24.04)
-- System Python 3.11+ at `/usr/bin/python3` — **not pyenv, not venv**
-- BlueZ (`bluetoothd`)
-- `python3-dbus`, `python3-gi`, `python3-pyqt6`
+Grab the files from the [latest release](https://github.com/JScoder4005/cmf-control/releases/latest) and check them with `shasum -a 256 -c SHA256SUMS`.
+
+### Linux (Debian / Ubuntu 22.04+)
+
+```bash
+sudo apt install ./cmf-control_*_amd64.deb   # pulls BlueZ + WebKitGTK
+```
+
+Pair the buds once (Settings → Bluetooth, or `bluetoothctl` → `pair` / `trust`), then launch **CMF Control** from Activities. It connects in the background when the buds are in range.
+
+### macOS 14+ (Apple Silicon)
+
+Open the `.dmg` and drag **CMF Control** to Applications. It isn't notarized, so the first launch needs **System Settings → Privacy & Security → Open Anyway** (or `xattr -dr com.apple.quarantine "/Applications/CMF Control.app"`). Connect the buds in System Settings → Bluetooth first, and click **Allow** when the app asks for Bluetooth.
+
+Closing the window keeps the app in the tray / menu bar. **Launch at login** is in the Settings card.
 
 ---
 
-## Installation
+## Build from source
 
-### Option A — `.deb` from the latest release (recommended)
-
-```bash
-# 1. Download the latest .deb
-curl -L -o cmf-control.deb \
-  "$(curl -s https://api.github.com/repos/JScoder4005/cmf-control/releases/latest \
-     | grep browser_download_url | grep '_all.deb' | cut -d\" -f4)"
-
-# 2. Install (pulls Python, PyQt6, BlueZ etc. via apt)
-sudo apt install ./cmf-control.deb
-
-# 3. Allow the app to auto-recover from Bluetooth registration errors
-echo "$USER ALL=(ALL) NOPASSWD: /bin/systemctl restart bluetooth" \
-  | sudo tee /etc/sudoers.d/cmf-bluetooth && sudo chmod 440 /etc/sudoers.d/cmf-bluetooth
-
-# 4. Pair buds first (if not already paired)
-bluetoothctl
-> scan on
-> pair 2C:BE:EE:F0:00:3C
-> trust 2C:BE:EE:F0:00:3C
-> exit
-```
-
-Launch from GNOME Activities → "CMF Control", or from a terminal with `cmf-control`.
-
-### Option B — From source
+Needs Rust (stable), Node 22 + pnpm 10, and on Linux: `libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev`.
 
 ```bash
-# 1. Install system dependencies
-sudo apt install python3-dbus python3-gi python3-pyqt6 playerctl
-
-# 2. Clone
 git clone https://github.com/JScoder4005/cmf-control
 cd cmf-control
-
-# 3. Install
-sudo pip3 install -e . --break-system-packages
-
-# 4. Allow app to auto-recover from Bluetooth registration errors
-echo "$USER ALL=(ALL) NOPASSWD: /bin/systemctl restart bluetooth" \
-  | sudo tee /etc/sudoers.d/cmf-bluetooth && sudo chmod 440 /etc/sudoers.d/cmf-bluetooth
-
-# 5. Pair buds first (if not already paired)
-bluetoothctl
-> scan on
-> pair 2C:BE:EE:F0:00:3C
-> trust 2C:BE:EE:F0:00:3C
-> exit
+pnpm install
+pnpm tauri build            # .deb on Linux, .app + .dmg on macOS (target/release/bundle)
 ```
 
-### Option C — Build the `.deb` yourself
+### Layout
 
-```bash
-sudo apt install dpkg-dev
-bash tools/build-deb.sh                 # or: tools/build-deb.sh 0.2.0
-sudo apt install ./dist/cmf-control_*_all.deb
-```
+| Path | What |
+|---|---|
+| `crates/cmf-core` | Wire protocol: packet codec, stream reader, every feature's request/parse. Pure, no I/O |
+| `crates/cmf-bt` | RFCOMM transport: BlueZ (D-Bus Profile1) on Linux, IOBluetooth on macOS; scan, RSSI |
+| `crates/cmf-app` | Device manager (auto-connect, polling, notifications), battery history, alerts, sleep timer, MPRIS |
+| `src-tauri` | Tauri shell: commands, tray, reconnect popup, launch at login |
+| `src` | React UI; `src/api.ts` is the typed bridge to Rust |
 
----
-
-## Running
-
-```bash
-/usr/bin/python3 -c "from cmf_control.ui.app import run; import sys; sys.exit(run())"
-```
-
-Or search **"CMF Control"** in GNOME Activities — desktop entry is installed automatically.
-
-App opens immediately, connects in background when buds are in range. Close window → stays in system tray. Reopens on login.
-
----
-
-## macOS
-
-Transport backend swaps BlueZ/D-Bus for IOBluetooth — same `BTSession`/`scan_devices` interface, so `features/*` and `ui/*` are untouched. See `cmf_control/bt/session_macos.py` / `scanner_macos.py`.
-
-```bash
-pip install -e ".[dev]"
-pip install pyobjc-framework-IOBluetooth
-open "macos/CMF Control.app"
-```
-
-Pair the buds via System Settings → Bluetooth first (classic RFCOMM needs an active OS-level connection before the app's SDP lookup will succeed). First Bluetooth access shows a system permission dialog — click Allow.
-
-Must launch via the `.app` bundle (`open`), not bare `python -m cmf_control.main` from a terminal — macOS attributes Bluetooth privacy checks to the terminal app otherwise and hard-aborts the process.
+The v0.2 Python/PyQt6 app is still in `cmf_control/` for reference.
 
 ---
 
 ## Development
 
 ```bash
-pip install -e ".[dev]"
-pytest -q
+cargo test --workspace && pnpm test     # Rust + UI tests
+pnpm dev                                # UI alone in a browser, against a demo backend
+                                        # (?demo=disconnected, ?view=popup)
+scripts/dev-app.sh                      # build + launch the real app (macOS)
 ```
 
-CI runs the test suite on Ubuntu and macOS for every push and PR. Pushing a `v*` tag builds the `.deb` and publishes a GitHub release.
+On macOS the app must run from its `.app` bundle: a bare binary started from a terminal is killed by macOS on its first Bluetooth call. `CMF_DEBUG_LOG=/tmp/state.log scripts/dev-app.sh` logs every state change as JSON lines. Run `scripts/dev-signing-setup.sh` once to create a local signing identity so the Bluetooth permission survives rebuilds.
+
+Probe real buds without the UI: `crates/cmf-bt/examples/run-probe.sh`.
+
+**Releasing:** `scripts/bump-version.sh X.Y.Z`, add a `## vX.Y.Z` section to `CHANGELOG.md`, commit, push a `vX.Y.Z` tag. CI checks the versions match, builds the `.deb` and `.dmg`, smoke-tests both and publishes the release with `SHA256SUMS`.
 
 ---
 
 ## Known Limitations
 
-- Gesture remapping commands send successfully but real-device verification is ongoing
-- CRC validation on incoming packets skipped (unconfirmed CRC variant)
-- Buds must be paired via `bluetoothctl` before first use
+- Buds must be paired in the OS before first use (no in-app pairing yet)
+- Linux backend is built and tested in CI but has had little real-hardware use since the Rust rewrite
+- Now-playing is Linux-only (macOS has no public API for other apps' playback)
+- macOS builds are Apple Silicon only and not notarized
+- Gesture remapping sends correctly; real-device verification is ongoing
 - Only tested on **CMF Buds Pro 2** — other CMF/Nothing devices untested
 
 ---
@@ -230,6 +190,7 @@ Built by one person reverse engineering in spare time. Help wanted:
 - Test on other Nothing/CMF earbuds
 - Add "Find My Buds" ring feature
 - Test the macOS build on more hardware
+- Run the v1 Linux build on real hardware and report back
 
 PRs welcome. Open an issue if something's broken.
 
@@ -239,6 +200,7 @@ PRs welcome. Open an issue if something's broken.
 
 - [BudsLink](https://github.com/maniacx/BudsLink) by maniacx — proved RFCOMM worked, provided protocol reference
 - [Nothing Archive](https://nothingarchive.tech) — community hub for the Nothing/CMF ecosystem
+- [dial-control](https://github.com/Yuvraj675/dial-control) by Yuvraj Gupta — case-dial radial menu for the same buds; its macOS objc FFI approach informed the IOBluetooth backend
 
 ---
 
