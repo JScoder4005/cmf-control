@@ -41,10 +41,14 @@ def build_custom_eq_payload(bass: float, mid: float, treble: float) -> bytes:
     return bytes(p)
 
 
+class CustomEQUnavailable(ValueError):
+    """Buds returned a stub/empty custom-EQ payload (common when preset != custom)."""
+
+
 def parse_custom_eq_payload(payload: bytes) -> tuple[int, int, int]:
     """Returns (bass, mid, treble) rounded to whole dB."""
     if len(payload) < _MIN_RESPONSE_LEN:
-        raise ValueError(f"Custom EQ response too short: {payload.hex()}")
+        raise CustomEQUnavailable(f"stub payload: {payload.hex()}")
     mid, treble, bass = (round(_clamp(struct.unpack_from("<f", payload, off)[0]))
                          for off in _BAND_OFFSETS)
     return bass, mid, treble

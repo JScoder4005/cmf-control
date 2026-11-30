@@ -37,7 +37,7 @@ from cmf_control.features.rssi import get_rssi, rssi_to_bars
 from cmf_control.features.notify import notify
 from cmf_control.features.anc import get_anc, set_anc
 from cmf_control.features.eq import get_eq, set_eq
-from cmf_control.features.custom_eq import get_custom_eq, set_custom_eq
+from cmf_control.features.custom_eq import get_custom_eq, set_custom_eq, CustomEQUnavailable
 from cmf_control.protocol.constants import EQ_CUSTOM
 from cmf_control.features.gestures import get_gestures, set_gesture
 from cmf_control.features.in_ear import get_in_ear, set_in_ear
@@ -376,6 +376,8 @@ class MainWindow(QMainWindow):
                 bands = get_custom_eq(self._session, timeout=1.5)
                 log.info(f"custom eq OK bass/mid/treble={bands}")
                 QTimer.singleShot(0, lambda b=bands: self._custom_eq.set_values(*b))
+            except CustomEQUnavailable as e:
+                log.info(f"custom eq unavailable: {e}")
             except Exception as e:
                 log.error(f"custom eq FAIL: {e}")
             try:
