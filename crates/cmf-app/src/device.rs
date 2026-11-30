@@ -120,7 +120,10 @@ impl Manager {
     pub fn tick(&self, now: u64) {
         if self.inner.lock().unwrap().sleep.take_expired(now) {
             (self.platform.pause_all)();
-            self.update(|s| s.sleep_timer_ends_at = None);
+            self.update(|s| {
+                s.sleep_timer_ends_at = None;
+                s.sleep_timer_minutes = None;
+            });
         }
 
         let Some(session) = self.session() else {
@@ -373,12 +376,18 @@ impl Manager {
             i.sleep.start(minutes, now);
             i.sleep.ends_at()
         };
-        self.update(|s| s.sleep_timer_ends_at = ends);
+        self.update(|s| {
+            s.sleep_timer_ends_at = ends;
+            s.sleep_timer_minutes = Some(minutes);
+        });
     }
 
     pub fn cancel_sleep_timer(&self) {
         self.inner.lock().unwrap().sleep.cancel();
-        self.update(|s| s.sleep_timer_ends_at = None);
+        self.update(|s| {
+            s.sleep_timer_ends_at = None;
+            s.sleep_timer_minutes = None;
+        });
     }
 
     pub fn set_now_playing(&self, np: Option<NowPlaying>) {

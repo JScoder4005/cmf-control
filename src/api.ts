@@ -2,6 +2,7 @@
 // cmf_app::state::DeviceState (serde camelCase); cmf-core structs keep snake_case.
 import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
+import { createDemoBackend } from "./lib/demo";
 
 export type Connection = "connecting" | "connected" | "disconnected";
 
@@ -57,6 +58,7 @@ export interface DeviceState {
   rssi: number | null;
   nowPlaying: NowPlaying | null;
   sleepTimerEndsAt: number | null;
+  sleepTimerMinutes: number | null;
 }
 
 export interface BtDevice {
@@ -92,7 +94,9 @@ export const EQ_PRESETS = [
   { value: 6, label: "Custom" },
 ] as const;
 
-export const api = {
+export type Api = typeof tauriApi;
+
+const tauriApi = {
   getState: () => invoke<DeviceState>("get_state"),
   scan: () => invoke<BtDevice[]>("scan"),
   connect: (address: string) => invoke<boolean>("connect", { address }),
@@ -114,6 +118,16 @@ export const api = {
 
 export const DEVICE_STATE_EVENT = "device-state";
 
-export function onState(cb: (s: DeviceState) => void): Promise<UnlistenFn> {
+function tauriOnState(cb: (s: DeviceState) => void): Promise<UnlistenFn> {
   return listen<DeviceState>(DEVICE_STATE_EVENT, (e) => cb(e.payload));
 }
+
+/** True inside the Tauri webview; false in a plain browser (demo mode). */
+export const inTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
+
+// Outside Tauri the UI talks to an in-memory demo so it can be previewed and
+// screenshotted in a browser. `?demo=disconnected` starts disconnected.
+const demo = inTauri ? null : createDemoBackend();
+
+export const api: Api = demo ? demo.api : tauriApi;
+export const onState: (cb: (s: DeviceState) => void) => Promise<UnlistenFn> = demo ? demo.onState : tauriOnState;

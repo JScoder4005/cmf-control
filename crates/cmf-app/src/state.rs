@@ -37,4 +37,6 @@ pub struct DeviceState {
     pub now_playing: Option<NowPlaying>,
     /// Unix seconds when the sleep timer pauses playback.
     pub sleep_timer_ends_at: Option<u64>,
+    /// Preset the running sleep timer was started with.
+    pub sleep_timer_minutes: Option<u32>,
 }

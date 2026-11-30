@@ -243,11 +243,13 @@ fn sleep_timer_pauses_players_once() {
     let r = rig();
     r.m.start_sleep_timer(1, 1000);
     assert_eq!(r.m.snapshot().sleep_timer_ends_at, Some(1060));
+    assert_eq!(r.m.snapshot().sleep_timer_minutes, Some(1));
     r.m.tick(1059);
     r.m.tick(1060);
     r.m.tick(1061);
     assert_eq!(r.paused.load(Ordering::SeqCst), 1);
     assert_eq!(r.m.snapshot().sleep_timer_ends_at, None);
+    assert_eq!(r.m.snapshot().sleep_timer_minutes, None);
 }
 
 #[test]

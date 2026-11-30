@@ -1,106 +1,72 @@
-// Phase 3 debug panel: exercises every command against the live state.
-// Phase 4 replaces this with the real UI on the same `api`.
-import { useEffect, useState } from "react";
-import { ANC_MODES, EQ_PRESETS, api, onState, type DeviceState } from "./api";
+import { useCallback, useEffect, useState } from "react";
+import { AncControl } from "./components/AncControl";
+import { BassControl } from "./components/BassControl";
+import { BatteryGraph } from "./components/BatteryGraph";
+import { BatteryRow } from "./components/BatteryRow";
+import { Card } from "./components/Card";
+import { CustomEq } from "./components/CustomEq";
+import { EQ_CUSTOM, EqPicker } from "./components/EqPicker";
+import { Header } from "./components/Header";
+import { NowPlaying } from "./components/NowPlaying";
+import { Settings } from "./components/Settings";
+import { SleepTimer } from "./components/SleepTimer";
+import { TouchControls } from "./components/TouchControls";
+import { useBatteryHistory, useDevice, useNow } from "./useDevice";
+
+const ERROR_MS = 4000;
 
 export default function App() {
-  const [state, setState] = useState<DeviceState | null>(null);
+  const state = useDevice();
+  const now = useNow();
+  const history = useBatteryHistory(state?.battery?.left ?? null);
   const [error, setError] = useState<string | null>(null);
+  const onError = useCallback((e: unknown) => setError(String(e)), []);
 
   useEffect(() => {
-    api.getState().then(setState).catch((e) => setError(String(e)));
-    const unlisten = onState(setState);
-    return () => {
-      unlisten.then((f) => f());
-    };
-  }, []);
+    if (!error) return;
+    const id = setTimeout(() => setError(null), ERROR_MS);
+    return () => clearTimeout(id);
+  }, [error]);
 
-  const run = (p: Promise<unknown>) => {
-    setError(null);
-    p.catch((e) => setError(String(e)));
-  };
-
-  if (!state) return <main style={styles.main}>Loading…</main>;
-  const b = state.battery;
-  const connected = state.connection === "connected";
+  if (!state) return null;
+  const disabled = state.connection !== "connected";
 
   return (
-    <main style={styles.main}>
-      <h1 style={styles.h1}>CMF Control · debug</h1>
-      <p>
-        <b>{state.connection}</b> · {state.address} · fw {state.firmware ?? "—"} · rssi {state.rssi ?? "—"}
-      </p>
-      {b && (
-        <p>
-          L {b.left}%{b.left_charging ? "⚡" : ""} · R {b.right}%{b.right_charging ? "⚡" : ""} · Case {b.case}%
-          {b.case_charging ? "⚡" : ""}
-        </p>
+    <main className="app">
+      <Header state={state} />
+      {error && (
+        <div className="error" role="alert">
+          {error}
+        </div>
       )}
-      {error && <p style={{ color: "#f55" }}>{error}</p>}
-
-      <section>
-        <h2 style={styles.h2}>ANC</h2>
-        {ANC_MODES.map((m) => (
-          <button key={m.value} disabled={!connected} style={btn(state.anc === m.value)} onClick={() => run(api.setAnc(m.value))}>
-            {m.label}
-          </button>
-        ))}
-      </section>
-
-      <section>
-        <h2 style={styles.h2}>EQ</h2>
-        {EQ_PRESETS.map((p) => (
-          <button key={p.value} disabled={!connected} style={btn(state.eq === p.value)} onClick={() => run(api.setEq(p.value))}>
-            {p.label}
-          </button>
-        ))}
-      </section>
-
-      <section>
-        <h2 style={styles.h2}>Toggles</h2>
-        <button disabled={!connected} style={btn(!!state.spatial)} onClick={() => run(api.setSpatial(!state.spatial))}>
-          Spatial
-        </button>
-        <button disabled={!connected} style={btn(!!state.gameMode)} onClick={() => run(api.setGameMode(!state.gameMode))}>
-          Game mode
-        </button>
-        <button disabled={!connected} style={btn(!!state.inEar)} onClick={() => run(api.setInEar(!state.inEar))}>
-          In-ear
-        </button>
-      </section>
-
-      <section>
-        <h2 style={styles.h2}>Sleep timer</h2>
-        <button style={btn(false)} onClick={() => run(api.startSleepTimer(1))}>1 min</button>
-        <button style={btn(false)} onClick={() => run(api.cancelSleepTimer())}>Cancel</button>
-        {state.sleepTimerEndsAt && <span> ends {new Date(state.sleepTimerEndsAt * 1000).toLocaleTimeString()}</span>}
-      </section>
-
-      <section>
-        <h2 style={styles.h2}>Connection</h2>
-        <button style={btn(false)} onClick={() => run(api.refresh())}>Refresh</button>
-        <button style={btn(false)} onClick={() => run(api.disconnect())}>Disconnect</button>
-        <button style={btn(false)} onClick={() => run(api.connect(state.address))}>Connect</button>
-      </section>
-
-      <pre style={styles.pre}>{JSON.stringify(state, null, 2)}</pre>
+      <Card title="Battery">
+        <BatteryRow battery={disabled ? null : state.battery} />
+      </Card>
+      <Card title="Now playing">
+        <NowPlaying np={state.nowPlaying} onError={onError} />
+      </Card>
+      <Card title="Noise control">
+        <AncControl anc={disabled ? null : state.anc} disabled={disabled} onError={onError} />
+      </Card>
+      <Card title="Sound profile">
+        <EqPicker eq={disabled ? null : state.eq} disabled={disabled} onError={onError} />
+        {!disabled && state.eq === EQ_CUSTOM && <CustomEq value={state.customEq} disabled={disabled} onError={onError} />}
+      </Card>
+      <Card title="Settings">
+        <Settings state={state} disabled={disabled} onError={onError} />
+      </Card>
+      <Card title="Bass enhance">
+        <BassControl bass={disabled ? null : state.bass} disabled={disabled} onError={onError} />
+      </Card>
+      <Card title="Sleep timer">
+        <SleepTimer endsAt={state.sleepTimerEndsAt} minutes={state.sleepTimerMinutes} now={now} onError={onError} />
+      </Card>
+      <Card title="Last 24h">
+        <BatteryGraph points={history} now={now} />
+      </Card>
+      <Card title="Touch controls">
+        <TouchControls gestures={state.gestures} disabled={disabled} onError={onError} />
+      </Card>
     </main>
   );
 }
-
-const btn = (active: boolean): React.CSSProperties => ({
-  margin: "0 6px 6px 0",
-  padding: "6px 10px",
-  borderRadius: 6,
-  border: "1px solid #444",
-  background: active ? "#d71921" : "#1b1b1b",
-  color: "#eee",
-  cursor: "pointer",
-});
-
-const styles: Record<string, React.CSSProperties> = {
-  main: { fontFamily: "ui-monospace, Menlo, monospace", fontSize: 13, color: "#ddd", background: "#0c0c0c", minHeight: "100vh", margin: 0, padding: 16, boxSizing: "border-box" },
-  h1: { fontSize: 16, margin: "0 0 8px" },
-  h2: { fontSize: 12, textTransform: "uppercase", color: "#888", margin: "14px 0 6px" },
-  pre: { background: "#141414", padding: 10, borderRadius: 6, overflow: "auto", fontSize: 11 },
-};
