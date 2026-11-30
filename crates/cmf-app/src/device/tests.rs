@@ -273,3 +273,18 @@ fn emits_only_on_change() {
     r.m.tick(1003);
     assert_eq!(r.sink.states.lock().unwrap().len(), n);
 }
+
+#[test]
+fn background_retries_do_not_flicker() {
+    let r = rig();
+    *r.buds.reachable.lock().unwrap() = false;
+    r.m.tick(1000);
+    let first: Vec<Connection> = r.sink.states.lock().unwrap().iter().map(|s| s.connection).collect();
+    assert_eq!(first, vec![Connection::Connecting, Connection::Disconnected]);
+    r.m.tick(1000 + RECONNECT_SECS);
+    r.m.tick(1000 + 2 * RECONNECT_SECS);
+    assert_eq!(r.sink.states.lock().unwrap().len(), 2, "retries emitted states");
+    *r.buds.reachable.lock().unwrap() = true;
+    r.m.tick(1000 + 3 * RECONNECT_SECS);
+    assert_eq!(r.m.snapshot().connection, Connection::Connected);
+}

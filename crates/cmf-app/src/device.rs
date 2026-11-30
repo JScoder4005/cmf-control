@@ -64,6 +64,9 @@ struct Inner {
     next_rssi: u64,
     alert: LowBatteryAlert,
     sleep: SleepTimer,
+    /// Set after the first connect attempt; later background retries stay
+    /// quiet instead of flickering connecting/disconnected every 5 s.
+    attempted: bool,
 }
 
 pub struct Manager {
@@ -91,6 +94,7 @@ impl Manager {
                 next_rssi: 0,
                 alert: LowBatteryAlert::default(),
                 sleep: SleepTimer::default(),
+                attempted: false,
             }),
             session: Mutex::new(None),
             notes: Mutex::new(None),
@@ -182,7 +186,10 @@ impl Manager {
             return true;
         }
         let address = self.snapshot().address;
-        self.update(|s| s.connection = Connection::Connecting);
+        let first = !std::mem::replace(&mut self.inner.lock().unwrap().attempted, true);
+        if first {
+            self.update(|s| s.connection = Connection::Connecting);
+        }
         match (self.platform.connect)(&address) {
             Ok(session) => {
                 let session = Arc::new(session);
@@ -216,6 +223,7 @@ impl Manager {
         {
             let mut i = self.inner.lock().unwrap();
             i.auto_connect = true;
+            i.attempted = false;
             i.state = DeviceState { address, ..Default::default() };
         }
         self.try_connect(now)
