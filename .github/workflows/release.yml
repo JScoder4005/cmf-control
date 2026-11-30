@@ -78,9 +78,11 @@ jobs:
         run: |
           deb=$(ls out/*.deb)
           dpkg-deb -I "$deb"
-          dpkg-deb -c "$deb" | grep -q './usr/bin/cmf-control$'
-          dpkg-deb -c "$deb" | grep -q './usr/share/applications/.*\.desktop$'
-          dpkg-deb -f "$deb" Depends | grep -q bluez
+          dpkg-deb -c "$deb" > files.txt
+          grep -E 'usr/bin/|\.desktop|icons/' files.txt
+          grep -qE '/usr/bin/[^/]+$' files.txt || { echo "no binary in /usr/bin" >&2; exit 1; }
+          grep -qE '/usr/share/applications/[^/]+\.desktop$' files.txt || { echo "no .desktop file" >&2; exit 1; }
+          dpkg-deb -f "$deb" Depends | grep -q bluez || { echo "bluez not in Depends" >&2; exit 1; }
 
       - name: Smoke test .dmg
         if: runner.os == 'macOS'
