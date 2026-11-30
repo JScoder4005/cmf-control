@@ -15,6 +15,8 @@ use tauri::{AppHandle, Emitter, Manager as _, WindowEvent};
 use tauri_plugin_notification::NotificationExt;
 
 pub const DEVICE_STATE_EVENT: &str = "device-state";
+/// Passed by the login item so a start at login stays in the tray.
+const HIDDEN_ARG: &str = "--hidden";
 const MEDIA_POLL: Duration = Duration::from_secs(2);
 
 /// Pushes manager state to the UI, the tray and OS notifications.
@@ -67,7 +69,16 @@ fn spawn_media_poll(m: Arc<Manager>) {
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_notification::init())
+        .plugin(tauri_plugin_autostart::init(
+            tauri_plugin_autostart::MacosLauncher::LaunchAgent,
+            Some(vec![HIDDEN_ARG]),
+        ))
         .setup(|app| {
+            if std::env::args().any(|a| a == HIDDEN_ARG) {
+                if let Some(w) = app.get_webview_window("main") {
+                    let _ = w.hide();
+                }
+            }
             let history = BatteryHistory::new(app.path().app_data_dir()?.join("battery-history.json"));
             let debug_log = std::env::var_os("CMF_DEBUG_LOG").map(Into::into);
             let sink = Arc::new(AppSink { app: app.handle().clone(), debug_log, reconnect: Default::default() });

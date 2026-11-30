@@ -57,6 +57,7 @@ export function createDemoBackend() {
   const listeners = new Set<Listener>();
   const now = () => Math.floor(Date.now() / 1000);
   const history = demoHistory(now());
+  let launchAtLogin = false;
 
   const set = (patch: Partial<DeviceState>) => {
     state = { ...state, ...patch };
@@ -89,6 +90,10 @@ export function createDemoBackend() {
     startSleepTimer: async (minutes) => set({ sleepTimerEndsAt: now() + minutes * 60, sleepTimerMinutes: minutes }),
     cancelSleepTimer: async () => set({ sleepTimerEndsAt: null, sleepTimerMinutes: null }),
     batteryHistory: async () => history,
+    getLaunchAtLogin: async () => launchAtLogin,
+    setLaunchAtLogin: async (on) => {
+      launchAtLogin = on;
+    },
     mediaControl: async (action) => {
       if (action === "play_pause" && state.nowPlaying) {
         set({ nowPlaying: { ...state.nowPlaying, status: state.nowPlaying.status === "Playing" ? "Paused" : "Playing" } });

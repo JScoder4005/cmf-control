@@ -2,6 +2,7 @@
 // cmf_app::state::DeviceState (serde camelCase); cmf-core structs keep snake_case.
 import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
+import { disable as autostartDisable, enable as autostartEnable, isEnabled as autostartIsEnabled } from "@tauri-apps/plugin-autostart";
 import { createDemoBackend } from "./lib/demo";
 
 export type Connection = "connecting" | "connected" | "disconnected";
@@ -114,6 +115,8 @@ const tauriApi = {
   cancelSleepTimer: () => invoke<void>("cancel_sleep_timer"),
   batteryHistory: () => invoke<HistoryPoint[]>("battery_history"),
   mediaControl: (action: MediaAction) => invoke<void>("media_control", { action }),
+  getLaunchAtLogin: () => autostartIsEnabled(),
+  setLaunchAtLogin: (on: boolean) => (on ? autostartEnable() : autostartDisable()),
 };
 
 export const DEVICE_STATE_EVENT = "device-state";

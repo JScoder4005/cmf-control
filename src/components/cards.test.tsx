@@ -108,6 +108,18 @@ describe("Settings", () => {
   });
 });
 
+describe("Launch at login", () => {
+  it("reads and sets the login item, even while disconnected", async () => {
+    vi.mocked(api.getLaunchAtLogin).mockResolvedValue(false);
+    render(<Settings state={initialDemoState(false)} disabled onError={noop} />);
+    const sw = await screen.findByRole("switch", { name: "Launch at login" });
+    await vi.waitFor(() => expect(sw).toBeEnabled());
+    fireEvent.click(sw);
+    expect(api.setLaunchAtLogin).toHaveBeenCalledWith(true);
+    expect(screen.getByRole("switch", { name: "Game mode" })).toBeDisabled();
+  });
+});
+
 describe("SleepTimer", () => {
   it("starts, shows countdown, cancels", () => {
     const { rerender } = render(<SleepTimer endsAt={null} minutes={null} now={1000} onError={noop} />);
