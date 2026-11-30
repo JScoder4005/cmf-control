@@ -39,6 +39,12 @@ export function initialDemoState(connected: boolean): DeviceState {
           { device: 3, button_id: 1, gesture_type: 2, action: 0x09 },
           { device: 3, button_id: 1, gesture_type: 3, action: 0x08 },
           { device: 3, button_id: 1, gesture_type: 7, action: 0x0a },
+          // case dial, as read from real buds (FINDINGS.md)
+          { device: 4, button_id: 1, gesture_type: 1, action: 0x02 },
+          { device: 4, button_id: 1, gesture_type: 2, action: 0x09 },
+          { device: 4, button_id: 1, gesture_type: 3, action: 0x01 },
+          { device: 4, button_id: 9, gesture_type: 2, action: 0x19 },
+          { device: 4, button_id: 1, gesture_type: 7, action: 0x01 },
         ]
       : [],
     firmware: connected ? "1.0.1" : null,

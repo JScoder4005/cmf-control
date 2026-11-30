@@ -63,6 +63,24 @@ export const GESTURE_SLOTS: ReadonlyArray<{ label: string; device: number; butto
   { label: "Right Hold", device: 0x03, buttonId: 0x01, gestureType: 0x07 },
 ];
 
+/** Case dial (gesture device 4, read from real buds 2026-11-28). */
+export const DIAL_DEVICE = 0x04;
+export const DIAL_SLOTS: ReadonlyArray<{ label: string; device: number; buttonId: number; gestureType: number }> = [
+  { label: "Dial Press", device: DIAL_DEVICE, buttonId: 0x01, gestureType: 0x01 },
+  { label: "Dial Double", device: DIAL_DEVICE, buttonId: 0x01, gestureType: 0x02 },
+  { label: "Dial Triple", device: DIAL_DEVICE, buttonId: 0x01, gestureType: 0x03 },
+  { label: "Dial Hold", device: DIAL_DEVICE, buttonId: 0x01, gestureType: 0x07 },
+];
+
+export const NEXT_TRACK = 0x09;
+export const PREV_TRACK = 0x08;
+
+/** What the dial wheel needs (dial-control): double = Next opens it, triple = Previous. */
+export const DIAL_WHEEL_SETUP = [
+  { device: DIAL_DEVICE, button_id: 0x01, gesture_type: 0x02, action: NEXT_TRACK },
+  { device: DIAL_DEVICE, button_id: 0x01, gesture_type: 0x03, action: PREV_TRACK },
+] as const;
+
 /** Known action name, else the raw byte (buds report actions we haven't mapped). */
 export function actionLabel(action: number): string {
   const known = ACTIONS.find(([v]) => v === action);

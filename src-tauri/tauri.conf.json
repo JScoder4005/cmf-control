@@ -32,11 +32,27 @@
         "visible": false,
         "focus": false,
         "shadow": false
+      },
+      {
+        "label": "hud",
+        "title": "CMF Control Dial",
+        "url": "dial.html?view=hud",
+        "width": 500,
+        "height": 500,
+        "resizable": false,
+        "transparent": true,
+        "decorations": false,
+        "alwaysOnTop": true,
+        "visible": false,
+        "center": true,
+        "shadow": false,
+        "skipTaskbar": true
       }
     ],
     "security": {
       "csp": null
-    }
+    },
+    "macOSPrivateApi": true
   },
   "bundle": {
     "active": true,

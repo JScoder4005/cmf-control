@@ -1,0 +1,76 @@
+/* Vendored from dial-control (MIT, Copyright (c) 2026 Yuvraj Gupta; see src/dial/LICENSE-dial-control). */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── Bundled typeface: Doto, a dot-matrix face under the SIL Open Font License (public/fonts/OFL-Doto.txt) ── */
+@font-face {
+  font-family: 'Doto';
+  src: url('/fonts/doto.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: block;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+  font-family: 'Inter', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Industrial dot-matrix aesthetic ─────────────────────────────────────────── */
+
+@layer components {
+  .font-dot {
+    font-family: 'Doto', monospace;
+    font-variation-settings: 'ROND' 0;
+    font-weight: 800;
+    letter-spacing: 0.01em;
+  }
+}
+
+/* Pure Obsidian Surface with Micro-Separators */
+.chassis {
+  background: rgba(10, 11, 14, 0.88);
+  backdrop-filter: blur(32px) saturate(180%);
+  -webkit-backdrop-filter: blur(32px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+/* Tactile Industrial Knurling Texture */
+.knurling-bezel {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.14) 1.2px, transparent 0);
+  background-size: 7px 7px;
+  background-position: -3px -3px;
+}
+
+/* Red LED Indicator */
+.red-led {
+  background: #D71921;
+  box-shadow: 0 0 10px #D71921, 0 0 20px rgba(215, 25, 33, 0.5);
+}
+
+/* Custom minimal scrollbar */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.25);
+}

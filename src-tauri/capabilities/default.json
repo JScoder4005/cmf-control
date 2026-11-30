@@ -1,14 +1,21 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Main window and reconnect popup",
+  "description": "Main window, reconnect popup, dial wheel and its settings",
   "windows": [
     "main",
-    "popup"
+    "popup",
+    "hud",
+    "settings"
   ],
   "permissions": [
     "core:default",
     "notification:default",
-    "autostart:default"
+    "autostart:default",
+    "core:event:default",
+    "core:window:default",
+    "core:window:allow-show",
+    "core:window:allow-hide",
+    "core:window:allow-set-focus"
   ]
 }

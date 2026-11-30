@@ -1,4 +1,8 @@
 mod commands;
+// Vendored third-party code (dial-control): keep it close to upstream rather than
+// reshaping it for our lint set; its Windows/Linux-only items are unused here.
+#[allow(dead_code, unused_imports, clippy::all)]
+mod dial;
 mod popup;
 mod tray;
 
@@ -69,6 +73,16 @@ fn spawn_media_poll(m: Arc<Manager>) {
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_notification::init())
+        .plugin(
+            tauri_plugin_global_shortcut::Builder::new()
+                .with_handler(|app, _shortcut, event| {
+                    if event.state() == tauri_plugin_global_shortcut::ShortcutState::Pressed {
+                        dial::on_shortcut(app);
+                    }
+                })
+                .build(),
+        )
+        .manage(dial::state())
         .plugin(tauri_plugin_autostart::init(
             tauri_plugin_autostart::MacosLauncher::LaunchAgent,
             Some(vec![HIDDEN_ARG]),
@@ -85,6 +99,7 @@ pub fn run() {
             let manager = Manager::new(CLASSIC_MAC.to_string(), Platform::native(), sink, history);
             app.manage(manager.clone());
             tray::create(app.handle())?;
+            dial::setup(app)?;
             spawn_media_poll(manager.clone());
             // No Bluetooth on the main thread during setup: IOBluetooth's first call
             // blocks until CoreBluetooth reports in (and, on a fresh build, until the
@@ -99,6 +114,9 @@ pub fn run() {
             Ok(())
         })
         .on_window_event(|window, event| {
+            if dial::on_window_event(window, event) {
+                return;
+            }
             // Closing the window keeps the app in the tray, like the Python app.
             if let WindowEvent::CloseRequested { api, .. } = event {
                 if window.label() != "main" {
@@ -126,6 +144,22 @@ pub fn run() {
             commands::cancel_sleep_timer,
             commands::battery_history,
             commands::media_control,
+            dial::hide_hud,
+            dial::execute_action,
+            dial::adjust_gauge,
+            dial::get_system_brightness,
+            dial::step_brightness,
+            dial::get_system_volume,
+            dial::set_system_volume,
+            dial::set_mode,
+            dial::stop_scroll_mode,
+            dial::close_hud_for_scroll,
+            dial::register_activation_shortcut,
+            dial::set_recording_shortcut,
+            dial::load_config,
+            dial::save_config,
+            dial::diag_log,
+            dial::list_installed_apps,
         ])
         .run(tauri::generate_context!())
         .expect("error while running CMF Control");

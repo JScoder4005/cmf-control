@@ -26,6 +26,9 @@ pub fn create(app: &AppHandle) -> tauri::Result<()> {
     let battery = MenuItem::with_id(app, "battery", "◌  Connecting…", false, None::<&str>)?;
     let show = MenuItem::with_id(app, "show", "Show CMF Control", true, None::<&str>)?;
     let quit = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?;
+    let dial_toggle = MenuItem::with_id(app, "dial_toggle", "Toggle Dial Wheel", true, None::<&str>)?;
+    let dial_exit_scroll = MenuItem::with_id(app, crate::dial::EXIT_SCROLL_MENU_ID, "Exit Scroll Mode", false, None::<&str>)?;
+    let dial_settings = MenuItem::with_id(app, "dial_settings", "Dial Wheel Settings…", true, None::<&str>)?;
 
     let anc: Vec<(u8, CheckMenuItem<Wry>)> = ANC_MENU
         .iter()
@@ -45,7 +48,12 @@ pub fn create(app: &AppHandle) -> tauri::Result<()> {
     let eq_menu = Submenu::with_items(app, "Equalizer", true, &eq_refs)?;
     let sep = PredefinedMenuItem::separator(app)?;
     let sep2 = PredefinedMenuItem::separator(app)?;
-    let menu = Menu::with_items(app, &[&battery, &sep, &show, &anc_menu, &eq_menu, &sep2, &quit])?;
+    let sep3 = PredefinedMenuItem::separator(app)?;
+    let menu = Menu::with_items(
+        app,
+        &[&battery, &sep, &show, &anc_menu, &eq_menu, &sep2, &dial_toggle, &dial_exit_scroll, &dial_settings, &sep3, &quit],
+    )?;
+    crate::dial::manage_exit_scroll_item(app, dial_exit_scroll);
 
     let mut builder = TrayIconBuilder::with_id(TRAY_ID)
         .tooltip("CMF Control — connecting…")
@@ -78,6 +86,9 @@ fn on_menu(app: &AppHandle, event: tauri::menu::MenuEvent) {
     match id.as_str() {
         "show" => show_main(app),
         "quit" => app.exit(0),
+        "dial_toggle" => crate::dial::on_shortcut(app),
+        "dial_settings" => crate::dial::show_settings(app.clone()),
+        id if id == crate::dial::EXIT_SCROLL_MENU_ID => crate::dial::exit_scroll(app),
         _ => {
             let Some(m) = app.try_state::<Arc<Manager>>().map(|s| s.inner().clone()) else {
                 return;

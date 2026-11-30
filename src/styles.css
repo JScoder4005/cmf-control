@@ -192,6 +192,9 @@ button:focus-visible, select:focus-visible, [role="slider"]:focus-visible { outl
 .select:disabled { color: var(--text-ghost); cursor: default; }
 .rows.gestures { gap: 10px; }
 .rows.gestures .row { justify-content: flex-start; }
+.subhead { color: var(--red); font-size: 9px; letter-spacing: 4px; margin-top: 8px; }
+.dial-other { color: var(--text-ghost); font-size: 9px; letter-spacing: 1px; line-height: 1.6; }
+.dial-setup { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 4px; }
 
 .error { color: var(--red); font-size: 10px; letter-spacing: 1px; }
 

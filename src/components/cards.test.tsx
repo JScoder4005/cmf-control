@@ -147,6 +147,27 @@ describe("TouchControls", () => {
   });
 });
 
+describe("Case dial", () => {
+  it("shows dial slots and sets up the dial wheel", async () => {
+    render(<TouchControls gestures={initialDemoState(true).gestures} disabled={false} onError={noop} />);
+    expect(screen.getByRole("combobox", { name: "Dial Double" })).toHaveDisplayValue("Next Track");
+    expect(screen.getByText(/btn 9/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "SET UP DIAL WHEEL" }));
+    await vi.waitFor(() => expect(api.setGesture).toHaveBeenCalledTimes(2));
+    expect(api.setGesture).toHaveBeenCalledWith({ device: 4, button_id: 1, gesture_type: 2, action: 0x09 });
+    expect(api.setGesture).toHaveBeenCalledWith({ device: 4, button_id: 1, gesture_type: 3, action: 0x08 });
+  });
+
+  it("reports ready when the buds already match", () => {
+    const g = [
+      { device: 4, button_id: 1, gesture_type: 2, action: 0x09 },
+      { device: 4, button_id: 1, gesture_type: 3, action: 0x08 },
+    ];
+    render(<TouchControls gestures={g} disabled={false} onError={noop} />);
+    expect(screen.getByRole("button", { name: "DIAL READY" })).toBeDisabled();
+  });
+});
+
 describe("BatteryRow", () => {
   it("tones and placeholders", () => {
     render(<BatteryRow battery={{ left: 15, right: 0, case: 72, left_charging: false, right_charging: false, case_charging: true }} />);
