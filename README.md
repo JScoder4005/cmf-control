@@ -42,7 +42,7 @@ CMF Control is a fully reverse-engineered Linux companion app for the **CMF Buds
 · BATTERY ···················· Live L / R / Case levels, 30s auto-poll
 · BATTERY HISTORY ············ 24h discharge graph for L / R / case
 · FIRMWARE VERSION ·········· Read live from device, shown in header
-· SIGNAL STRENGTH ············ RSSI bars + dBm, polled every 10s
+· SIGNAL STRENGTH ············ RSSI bars + dBm + label (excellent/good/fair/weak/poor), polled every 10s
 · NOISE CONTROL ············· Off / Transparency / Light / Medium / Max ANC
 · SOUND PROFILE ············· Balanced / Rock / Electronic / Pop / Enhance Vocals / Classical / Custom
 · CUSTOM EQ ················· Bass / mid / treble, ±6 dB — stored on the buds, follows them to your phone
@@ -105,7 +105,7 @@ UUID: `aeac4a03-dff5-498f-843a-34487cf133eb`
 
 ## Requirements
 
-- Ubuntu / Debian Linux (tested on Ubuntu 24.04)
+- Ubuntu / Debian Linux (tested on Ubuntu 24.04 and 26.04)
 - System Python 3.11+ at `/usr/bin/python3` — **not pyenv, not venv**
 - BlueZ (`bluetoothd`)
 - `python3-dbus`, `python3-gi`, `python3-pyqt6`
