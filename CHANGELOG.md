@@ -1,6 +1,6 @@
 # Changelog
 
-## v1.0.0 — unreleased
+## v1.0.0 — 2026-12-03
 
 Rewritten in Rust + Tauri v2 with a React UI. Same features as v0.2.0, one
 native binary, no Python runtime.
