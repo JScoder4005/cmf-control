@@ -12,6 +12,8 @@ native binary, no Python runtime.
 - Scanner also finds buds that were renamed (matches Nothing's `2C:BE:EE` MAC prefix)
 - Sleep timer pauses Music and Spotify on macOS
 - Launch at login (starts hidden in the tray). v0.2's README listed autostart but nothing installed it
+- Dial wheel (macOS): the case dial opens a radial menu, ported from
+  [dial-control](https://github.com/Yuvraj675/dial-control); one-click dial setup in Touch Controls
 - Release ships a macOS `.dmg` (Apple Silicon) and `SHA256SUMS` next to the `.deb`
 
 ### Changed

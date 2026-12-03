@@ -58,6 +58,7 @@ Since v1.0.0 it is one native app written in **Rust + Tauri**, with a React UI. 
 · NOTIFICATIONS ············· Native low-battery banner
 · RECONNECT POPUP ··········· Battery toast slides down when the buds come back
 · TOUCH CONTROLS ············ Remap double tap / triple tap / hold per earbud
+· DIAL WHEEL (macOS) ········ Case dial opens a radial menu: apps, shortcuts, volume, brightness, scroll
 · SYSTEM TRAY ··············· Lives in taskbar, always ready
 · AUTO-CONNECT ·············· Detects buds when in range, no manual steps
 · AUTO-RECONNECT ··········· Reconnects on its own when buds come back
@@ -81,6 +82,19 @@ Since v1.0.0 it is one native app written in **Rust + Tauri**, with a React UI. 
 
 *Nothing-authentic UI — dot matrix background, red dot accent, product shot in the header*
 </div>
+
+---
+
+## Dial Wheel (macOS)
+
+Turns the case dial into a radial menu, ported from [dial-control](https://github.com/Yuvraj675/dial-control) (MIT).
+
+1. **Touch Controls → CASE DIAL → SET UP DIAL WHEEL** writes the dial gestures the wheel needs to the buds.
+2. **Double-press the dial** (or `⌘⇧D`) to open the wheel. Turn to move, click to run.
+3. Slices launch apps, send shortcuts, change volume / brightness or start scroll mode. Profiles switch with the front app.
+4. Shortcut slices and scroll mode need **System Settings → Privacy & Security → Accessibility → CMF Control**.
+
+Edit slices and profiles from the tray: **Dial Wheel Settings…**. On Linux the wheel is not available yet.
 
 ---
 
@@ -148,7 +162,9 @@ pnpm tauri build            # .deb on Linux, .app + .dmg on macOS (target/releas
 | `crates/cmf-bt` | RFCOMM transport: BlueZ (D-Bus Profile1) on Linux, IOBluetooth on macOS; scan, RSSI |
 | `crates/cmf-app` | Device manager (auto-connect, polling, notifications), battery history, alerts, sleep timer, MPRIS |
 | `src-tauri` | Tauri shell: commands, tray, reconnect popup, launch at login |
+| `src-tauri/src/dial` | Dial wheel engine (event tap, volume, Now Playing, HUD), vendored from dial-control |
 | `src` | React UI; `src/api.ts` is the typed bridge to Rust |
+| `src/dial` | Dial wheel HUD + settings UI (`dial.html`), vendored from dial-control |
 
 The v0.2 Python/PyQt6 app is still in `cmf_control/` for reference.
 
@@ -178,6 +194,7 @@ Probe real buds without the UI: `crates/cmf-bt/examples/run-probe.sh`.
 - Now-playing is Linux-only (macOS has no public API for other apps' playback)
 - macOS builds are Apple Silicon only and not notarized
 - Gesture remapping sends correctly; real-device verification is ongoing
+- Dial wheel is macOS-only and still being verified on real buds
 - Only tested on **CMF Buds Pro 2** — other CMF/Nothing devices untested
 
 ---
@@ -200,7 +217,7 @@ PRs welcome. Open an issue if something's broken.
 
 - [BudsLink](https://github.com/maniacx/BudsLink) by maniacx — proved RFCOMM worked, provided protocol reference
 - [Nothing Archive](https://nothingarchive.tech) — community hub for the Nothing/CMF ecosystem
-- [dial-control](https://github.com/Yuvraj675/dial-control) by Yuvraj Gupta — case-dial radial menu for the same buds; its macOS objc FFI approach informed the IOBluetooth backend
+- [dial-control](https://github.com/Yuvraj675/dial-control) by Yuvraj Gupta — case-dial radial menu for the same buds; the dial wheel is its code (MIT), and its macOS objc FFI approach informed the IOBluetooth backend
 
 ---
 
