@@ -1,0 +1,24 @@
+[package]
+name = "cmf-bt"
+version = "0.1.0"
+edition = "2021"
+description = "Bluetooth RFCOMM transport for CMF Buds Pro 2 (BlueZ on Linux, IOBluetooth on macOS)"
+license = "MIT"
+
+[dependencies]
+cmf-core = { path = "../cmf-core" }
+thiserror = "2"
+serde = { version = "1", features = ["derive"], optional = true }
+
+[features]
+serde = ["dep:serde"]
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6"
+objc2-foundation = { version = "0.3", features = ["NSRunLoop", "NSDate", "NSString", "NSArray", "NSThread"] }
+objc2-io-bluetooth = "0.3"
+dispatch2 = "0.3"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+zbus = { version = "5", default-features = false, features = ["blocking-api", "async-io"] }
+socket2 = "0.6"
